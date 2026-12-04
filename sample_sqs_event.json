@@ -1,0 +1,16 @@
+{
+  "Records": [
+    {
+      "messageId": "msg-001",
+      "body": "{\"order_id\": \"ORD-9001\", \"customer_email\": \"cliente1@ejemplo.co\", \"items\": [{\"sku\": \"CLOUD-BOOK\", \"quantity\": 2, \"unit_price\": 85000}]}"
+    },
+    {
+      "messageId": "msg-002",
+      "body": "{\"order_id\": \"ORD-9002\", \"customer_email\": \"invalid-email\", \"items\": [{\"sku\": \"MOUSE\", \"quantity\": 1, \"unit_price\": 95000}]}"
+    },
+    {
+      "messageId": "msg-003",
+      "body": "{\"order_id\": \"ORD-9003\", \"customer_email\": \"cliente3@ejemplo.co\", \"items\": [{\"sku\": \"KEYBOARD\", \"quantity\": 1, \"unit_price\": 220000}]}"
+    }
+  ]
+}

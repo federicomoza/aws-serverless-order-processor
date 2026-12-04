@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Event-driven AWS Serverless Order Processor (SQS + DLQ + Lambda)
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 15
+    MemorySize: 256
+
+Resources:
+  OrdersDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: orders-processor-dlq
+      MessageRetentionPeriod: 1209600
+
+  OrdersQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: orders-processor-queue
+      VisibilityTimeout: 60
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt OrdersDLQ.Arn
+        maxReceiveCount: 3
+
+  OrderProcessorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: orders-processor-fn
+      CodeUri: .
+      Handler: lambda_handler.handler
+      Events:
+        OrdersSQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt OrdersQueue.Arn
+            BatchSize: 10
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+
+Outputs:
+  OrdersQueueUrl:
+    Description: Amazon SQS Orders Queue URL
+    Value: !Ref OrdersQueue
+  OrdersDLQArn:
+    Description: Amazon SQS Dead-Letter Queue ARN
+    Value: !GetAtt OrdersDLQ.Arn
+  OrderProcessorFunctionArn:
+    Description: AWS Lambda Function ARN
+    Value: !GetAtt OrderProcessorFunction.Arn
